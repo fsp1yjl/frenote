@@ -1,5 +1,5 @@
-const OPEN_PCS = [4, 9, 2, 7, 11, 4];
-const STRING_LABELS = ["E", "A", "D", "G", "B", "E"];
+import { fingeringDiagram, OPEN_PCS, STRING_LABELS } from "./fingering.js";
+
 const FRET_COUNT = 15;
 
 const KEYS = [
@@ -658,86 +658,6 @@ function rootLocationGroups() {
   return [...groups.values()].sort((a, b) => a.stringIndex - b.stringIndex || a.fret - b.fret);
 }
 
-function fingeringDiagram(shape) {
-  const chordName = currentChordName();
-  const type = currentChordType();
-  const startFret = shape.minFret <= 1 ? 1 : shape.minFret;
-  const fretSpan = Math.max(4, shape.maxFret - startFret + 1);
-  const left = 47;
-  const top = 35;
-  const stringGap = 34;
-  const fretGap = 27;
-  const bottom = top + fretSpan * fretGap;
-  const right = left + stringGap * 5;
-  const stringX = (stringIndex) => left + stringIndex * stringGap;
-  const fretY = (fret) => top + (fret - startFret + 0.5) * fretGap;
-  const activeStrings = new Set(Object.keys(shape.config.offsets).map(Number));
-  const pieces = [];
-
-  pieces.push(
-    `<svg class="fingering-diagram" viewBox="0 0 276 ${bottom + 46}" role="img" aria-label="${chordName} ${type.label} ${shape.config.label} 标准左手按法">`,
-    `<title>${chordName} ${type.label} ${shape.config.label} 左手按法</title>`,
-    `<desc>从低音 E 弦到高音 E 弦排列，圆点数字表示左手手指，横条表示横按。</desc>`,
-  );
-
-  for (const barre of shape.fingering.barres) {
-    const y = fretY(barre.fret);
-    const x1 = stringX(barre.from);
-    const x2 = stringX(barre.to);
-    pieces.push(
-      `<rect class="fingering-barre" x="${x1 - 12}" y="${y - 10}" width="${x2 - x1 + 24}" height="20" rx="10"/>`,
-    );
-  }
-
-  for (let fretLine = 0; fretLine <= fretSpan; fretLine += 1) {
-    const y = top + fretLine * fretGap;
-    pieces.push(
-      `<line class="${fretLine === 0 && startFret === 1 ? "fingering-nut" : "fingering-fret"}" x1="${left}" y1="${y}" x2="${right}" y2="${y}"/>`,
-    );
-  }
-
-  for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
-    const x = stringX(stringIndex);
-    const stringNumber = 6 - stringIndex;
-    pieces.push(
-      `<line class="fingering-string string-${stringNumber}" x1="${x}" y1="${top}" x2="${x}" y2="${bottom}"/>`,
-      `<text class="fingering-string-name" x="${x}" y="${bottom + 18}">${stringNumber}</text>`,
-      `<text class="fingering-string-note" x="${x}" y="${bottom + 31}">${STRING_LABELS[stringIndex]}</text>`,
-    );
-  }
-
-  pieces.push(
-    `<text class="fingering-fret-label" x="17" y="${top + 15}">${startFret}fr</text>`,
-  );
-
-  for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
-    const x = stringX(stringIndex);
-    if (!activeStrings.has(stringIndex)) {
-      pieces.push(`<text class="fingering-muted" x="${x}" y="${top - 10}">×</text>`);
-      continue;
-    }
-
-    const fret = shape.fretsByString[stringIndex];
-    const degree = degreeForPc(pitchClass(OPEN_PCS[stringIndex] + fret));
-    if (fret === 0) {
-      pieces.push(
-        `<circle class="fingering-open ${TONE_CLASS[degree]}" cx="${x}" cy="${top - 11}" r="6"/>`,
-      );
-      continue;
-    }
-
-    const finger = shape.fingering.fingers[stringIndex];
-    const y = fretY(fret);
-    pieces.push(
-      `<circle class="fingering-finger ${TONE_CLASS[degree]}" cx="${x}" cy="${y}" r="10.5"/>`,
-      `<text class="fingering-number" x="${x}" y="${y + 3.5}">${finger}</text>`,
-    );
-  }
-
-  pieces.push("</svg>");
-  return pieces.join("");
-}
-
 function renderFingeringPanel() {
   const shape = buildShape(state.selectedShape);
   const type = currentChordType();
@@ -760,7 +680,7 @@ function renderFingeringPanel() {
       <span class="fingering-range">${shape.minFret}–${shape.maxFret} 品</span>
     </div>
     <div class="fingering-sheet">
-      ${fingeringDiagram(shape)}
+      ${fingeringDiagram(shape, currentChordName(), `${type.label} ${shape.config.label}`, (pc) => TONE_CLASS[degreeForPc(pc)])}
       <div class="fingering-guide">
         <div class="finger-keys" aria-label="左手手指编号">
           ${[1, 2, 3, 4]

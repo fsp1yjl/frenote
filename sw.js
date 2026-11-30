@@ -1,9 +1,12 @@
-const CACHE_NAME = "fretnote-caged-v1";
+const CACHE_NAME = "fretnote-caged-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./c-major.html",
+  "./styles.css?v=caged-2",
+  "./app.js?v=caged-2",
+  "./c-major.js",
+  "./fingering.js",
   "./manifest.webmanifest",
   "./icon.svg",
 ];
