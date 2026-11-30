@@ -28,6 +28,10 @@ python3 -m http.server 8000
 
 应用不保存练习内容，也不请求登录或上传数据。
 
+## 反馈与建议
+
+在 [GitHub Issues](https://github.com/fsp1yjl/frenote/issues/new/choose) 中可以选择问题反馈、功能建议或文档反馈表单，也可以创建空白 Issue。提交前请先搜索已有 Issue，避免重复反馈。
+
 ## 指型约定
 
 公式中的 `1`、`b3`、`3`、`5`、`b7`、`7` 分别表示根音、小三度、大三度、纯五度、小七度与大七度。指板纵向按一弦在上、六弦在下排列，使用标准调弦 `E A D G B E`。
