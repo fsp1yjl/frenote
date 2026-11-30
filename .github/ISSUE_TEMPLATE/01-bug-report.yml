@@ -1,0 +1,43 @@
+name: 问题反馈
+description: 报告应用中的错误或异常行为
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 提交前请先搜索已有 Issue，避免重复反馈。请勿在截图或日志中包含敏感信息。
+  - type: textarea
+    id: current-behavior
+    attributes:
+      label: 实际发生了什么？
+      description: 请描述遇到的问题；如涉及和弦或指型，请注明调、和弦类型和 CAGED 指型。
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 期望发生什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开应用
+        2. 选择……
+        3. 出现问题
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 使用环境
+      description: 请提供设备、操作系统和浏览器及版本，并说明是在线访问还是离线/PWA 使用。
+      placeholder: 例如 Windows 11、Chrome 版本号，在线访问
+    validations:
+      required: true
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 补充信息
+      description: 可添加截图、相关日志或其他有助于排查的信息。

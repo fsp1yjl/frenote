@@ -1,0 +1,29 @@
+name: 文档反馈
+description: 报告文档错误或提出文档改进建议
+title: "[文档] "
+body:
+  - type: markdown
+    attributes:
+      value: 提交前请先搜索已有 Issue，避免重复反馈。
+  - type: input
+    id: location
+    attributes:
+      label: 文档位置
+      description: 请提供文档链接、文件路径或章节名称。
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 文档存在什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: 建议如何改进？
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 补充信息
+      description: 可添加示例、截图或相关资料。
