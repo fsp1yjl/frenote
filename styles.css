@@ -211,6 +211,7 @@ a:focus-visible {
   border: 0;
   border-radius: 999px;
   cursor: pointer;
+  text-decoration: none;
   transition: 180ms ease;
 }
 
@@ -968,6 +969,54 @@ main {
 .fingering-panel {
   overflow: hidden;
   padding: 24px;
+}
+
+.diatonic-intro {
+  margin-bottom: 24px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.diatonic-intro p {
+  margin: 4px 0;
+}
+
+.diatonic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 18px;
+}
+
+.diatonic-card {
+  padding: 22px;
+}
+
+.diatonic-card-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.diatonic-card-heading .section-kicker {
+  margin-bottom: 8px;
+}
+
+.diatonic-card-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.diatonic-notes {
+  margin: 16px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.diatonic-notes strong {
+  margin-left: 8px;
+  color: var(--ink);
 }
 
 .fingering-panel-heading {

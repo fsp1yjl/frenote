@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="查看 C 大调一至七级三和弦的组成与吉他按法。" />
+    <meta name="theme-color" content="#18392f" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css?v=caged-2" />
+    <title>C 大调和弦 · 指板手记</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="指板手记首页">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-string"></span><span class="brand-string"></span><span class="brand-string"></span>
+          </span>
+          <span class="brand-copy"><strong>指板手记</strong><small>FRETNOTE</small></span>
+        </a>
+        <nav class="main-nav" aria-label="页面导航">
+          <a class="nav-button" href="./index.html">CAGED 指板</a>
+          <a class="nav-button is-active" href="./c-major.html" aria-current="page">C 大调和弦</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="view" aria-labelledby="page-title">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">C MAJOR · DIATONIC CHORDS</p>
+              <h1 id="page-title">C 大调的七个三和弦。</h1>
+              <p class="hero-subtitle">从 C 大调音阶 C · D · E · F · G · A · B 出发，按三度叠置，看看每一级的组成与一种吉他按法。</p>
+            </div>
+          </div>
+          <div class="diatonic-intro">
+            <p>标准调弦 · 六弦到一弦 E A D G B E。和弦图从左到右为六弦至一弦。</p>
+            <p>数字 1–4 表示食指、中指、无名指、小指；○ 为空弦，× 为不弹，横条为横按。橙色、绿色、蓝色分别表示根音、三音、五音。</p>
+          </div>
+          <div class="diatonic-grid" id="diatonicChords"></div>
+          <noscript>请启用 JavaScript 以查看和弦按法。</noscript>
+        </section>
+      </main>
+      <footer class="app-footer">
+        <span>FRETNOTE · 指板知识</span>
+        <span>标准调弦 · E A D G B E</span>
+      </footer>
+    </div>
+    <script type="module" src="./c-major.js"></script>
+  </body>
+</html>
