@@ -1,4 +1,4 @@
-const CACHE_NAME = "fretnote-songs-v1";
+const CACHE_NAME = "fretnote-songs-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const APP_SHELL = [
   "./songs.html",
   "./songs.css",
   "./songs.js",
+  "./guitar.js",
   "./lessons.js",
   "./styles.css?v=caged-2",
   "./app.js?v=caged-2",
@@ -40,6 +41,11 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         return response;
       })
-      .catch(() => caches.match(event.request)),
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (new URL(event.request.url).pathname.endsWith("/songs")) return caches.match("./songs.html");
+        return Response.error();
+      }),
   );
 });

@@ -60,7 +60,7 @@ test("三个页面互相连通，离线缓存包含全部课程依赖", () => {
     for (const url of ["index.html", "songs.html", "c-major.html"]) assert.ok(page.includes(`href="./${url}"`));
     assert.equal(page.match(/aria-current="page"/g).length, 1);
   }
-  for (const path of ["songs.html", "songs.js", "songs.css", "lessons.js", "fingering.js"]) {
+  for (const path of ["songs.html", "songs.js", "songs.css", "guitar.js", "lessons.js", "fingering.js"]) {
     assert.ok(read("sw.js").includes(`"./${path}"`));
     assert.ok(read(path));
   }
@@ -96,6 +96,34 @@ test("播放器切换文件、对比定位、循环、变速和错误恢复", as
   nodes.chords.children[2].onclick();
   assert.match(nodes.diagram.innerHTML, /Dadd9/);
   assert.doesNotMatch(nodes.diagram.innerHTML, /undefined/);
+  nodes.play.onclick();
+  Object.assign(nodes.media, { currentSrc: nodes.media.src, duration: song.duration, videoWidth: 0 });
+  nodes.media.onloadedmetadata();
+  assert.equal(nodes.media.paused, false);
+  assert.equal(nodes.media.currentTime, 255);
+  const previousNeck = nodes.strings.innerHTML;
+  nodes.media.currentTime += 0.4;
+  tick();
+  assert.notEqual(nodes.strings.innerHTML, previousNeck);
+  nodes.play.onclick();
+  assert.equal(tick, null);
+  nodes.columns.children[3].onclick();
+  assert.equal(nodes.media.currentTime, 256.125);
+  const mockBars = Array.from({length: 109}, () => ["", Array.from({length: 8}, () => [])]);
+  mockBars[1][0] = "Demo";
+  mockBars[1][1][0] = [[1, 0]];
+  const html = '<audio src="data:audio/mpeg;base64,AAE=">const bars=' + JSON.stringify(mockBars) + ',notes=bars.flatMap';
+  nodes.file.files = [new File([html], "test.html")];
+  await nodes.file.onchange();
+  nodes.media.currentSrc = nodes.media.src;
+  nodes.media.onloadedmetadata();
+  assert.equal(nodes["live-chord"].textContent, "预备");
+  nodes.columns.children[0].onclick();
+  assert.equal(nodes.media.currentTime, 3);
+  assert.equal(nodes["live-chord"].textContent, "Demo");
+  assert.equal(nodes.plucking.textContent, "1 弦空弦");
+  nodes.chords.children[0].onclick();
+  assert.equal(nodes["live-chord"].textContent, "Demo");
   function load(seconds) {
     nodes.file.files = [new File([], "demo.mp4")];
     nodes.file.onchange();
@@ -103,6 +131,8 @@ test("播放器切换文件、对比定位、循环、变速和错误恢复", as
     nodes.media.onloadedmetadata();
   }
   load(111);
+  assert.ok(nodes.stage.hidden);
+  assert.equal(nodes.media.hidden, false);
   assert.equal(nodes.contrast.children[0].disabled, true);
   nodes.contrast.children[1].onclick();
   assert.equal(nodes.media.currentTime, 51);

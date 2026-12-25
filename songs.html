@@ -45,7 +45,7 @@
             <div id="chapters"></div>
           </aside>
           <div class="practice">
-            <section class="player" aria-labelledby="part">
+            <section id="player" class="player" aria-labelledby="part">
               <div class="part-head">
                 <div>
                   <div id="range"></div>
@@ -53,7 +53,35 @@
                 </div>
                 <div class="beats" aria-label="四拍节奏"><span>1</span><span>2</span><span>3</span><span>4</span></div>
               </div>
-              <p id="tip"></p>
+              <div class="files">
+                <button id="pick">导入 HTML / 音视频</button>
+                <input type="file" id="file" accept=".html,.htm,text/html,audio/*,video/*" hidden />
+                <button id="clear" hidden>移除</button>
+                <span id="status" role="status">当前为单和弦练习。拖入 Jingzhong.html 即可跟随全曲，文件仅在本机读取。</span>
+              </div>
+              <div id="stage">
+                <div class="fret-readout">
+                  <strong id="live-chord"></strong>
+                  <span id="plucking"></span>
+                  <span id="measure"></span>
+                </div>
+                <svg id="neck" role="img" aria-label="实时吉他指板，一弦在上" viewBox="0 0 760 240">
+                  <defs>
+                    <linearGradient id="ebony" x2="0" y2="1">
+                      <stop stop-color="#251710"/><stop offset=".44" stop-color="#503626"/><stop offset="1" stop-color="#241915"/>
+                    </linearGradient>
+                    <linearGradient id="spruce" x2="1" y2="1">
+                      <stop stop-color="#eec388"/><stop offset="1" stop-color="#b47645"/>
+                    </linearGradient>
+                  </defs>
+                  <g id="strings"></g>
+                </svg>
+                <div class="legend"><b>● 当前</b><span>◎ 下一拨</span>0 空弦 · P 拇指 · i 食指 · m 中指 · a 无名指</div>
+                <div class="tab-wrap">
+                  <svg id="staff" viewBox="0 0 620 162" aria-label="六线谱" role="img"></svg>
+                  <div id="columns" aria-label="跳至指定拍位"></div>
+                </div>
+              </div>
               <video id="media" hidden playsinline></video>
               <div class="track">
                 <output id="elapsed"></output>
@@ -70,15 +98,11 @@
                 </select>
                 <span id="tempo"></span>
               </div>
-              <div class="files">
-                <button id="pick">选择本地音视频</button>
-                <input type="file" id="file" accept="audio/*,video/*" hidden />
-                <button id="clear" hidden>移除</button>
-                <span id="status" role="status">当前为无声节拍。可选择专辑版录音或分练视频，文件不上传。</span>
-              </div>
+              <p id="tip"></p>
             </section>
             <details class="panel materials">
               <summary>本地跟练资料与 PDF 曲谱</summary>
+              <p>点击跟练可听当前和弦的指法练习，下方和弦按钮可换指型。要跟随本地演示的每一个音，选择或拖入 Jingzhong.html。橙色为当前拨弦，青色为下一拨，点击六线谱可定位。单独的音频文件不含指法，播放时只显示节拍和段落。</p>
               <p>全曲按 5:28 定位。分练视频包含四拍预备，按时长自动切换段落。六段人声支持 1:15 或 1:40，尾段支持 1:51 或 2:28。</p>
               <label>对照自己的谱例 <input id="score" type="file" accept="application/pdf" /></label>
               <a id="open-score" hidden target="_blank" rel="noopener">打开本地 PDF ↗</a>
