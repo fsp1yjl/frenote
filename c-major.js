@@ -1,4 +1,6 @@
-import { fingeringDiagram } from "./fingering.js";
+import { chordShape, fingeringDiagram } from "./fingering.js";
+
+export { chordShape };
 
 // Frets and fingers run from the sixth string to the first; null means muted.
 export const CHORDS = [
@@ -10,19 +12,6 @@ export const CHORDS = [
   { degree: "vi", name: "Am", type: "小三和弦", notes: ["A", "C", "E"], pcs: [9, 0, 4], frets: [null, 0, 2, 2, 1, 0], fingers: [null, null, 2, 3, 1, null] },
   { degree: "vii°", name: "Bdim", type: "减三和弦", notes: ["B", "D", "F"], pcs: [11, 2, 5], frets: [null, 2, 3, 4, 3, null], fingers: [null, 1, 2, 4, 3, null] },
 ];
-
-export function chordShape(chord) {
-  const fretsByString = Object.fromEntries(
-    chord.frets.flatMap((fret, index) => fret === null ? [] : [[index, fret]]),
-  );
-  const frets = Object.values(fretsByString);
-  return {
-    fretsByString,
-    minFret: Math.min(...frets),
-    maxFret: Math.max(...frets),
-    fingering: { fingers: chord.fingers, barres: chord.barres || [] },
-  };
-}
 
 document.querySelector("#diatonicChords").innerHTML = CHORDS.map((chord, index) => {
   const shape = chordShape(chord);

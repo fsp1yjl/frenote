@@ -80,3 +80,16 @@ export function fingeringDiagram(shape, chordName, typeLabel, toneClassForPc) {
   pieces.push("</svg>");
   return pieces.join("");
 }
+
+export function chordShape(chord) {
+  const fretsByString = Object.fromEntries(
+    chord.frets.flatMap((fret, index) => fret === null ? [] : [[index, fret]]),
+  );
+  const frets = Object.values(fretsByString);
+  return {
+    fretsByString,
+    minFret: Math.min(...frets),
+    maxFret: Math.max(...frets),
+    fingering: { fingers: chord.fingers, barres: chord.barres || [] },
+  };
+}

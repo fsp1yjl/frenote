@@ -1,8 +1,12 @@
-const CACHE_NAME = "fretnote-caged-v2";
+const CACHE_NAME = "fretnote-songs-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./c-major.html",
+  "./songs.html",
+  "./songs.css",
+  "./songs.js",
+  "./lessons.js",
   "./styles.css?v=caged-2",
   "./app.js?v=caged-2",
   "./c-major.js",
@@ -28,7 +32,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  if (event.request.method !== "GET" || !event.request.url.startsWith(self.registration.scope)) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

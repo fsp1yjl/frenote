@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="按段落学习歌曲，查看和弦指法，用本地录音慢速跟练。" />
+    <meta name="theme-color" content="#18392f" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css?v=caged-2" />
+    <link rel="stylesheet" href="./songs.css" />
+    <title>歌曲学习 · 指板手记</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="指板手记首页">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-string"></span><span class="brand-string"></span><span class="brand-string"></span>
+          </span>
+          <span class="brand-copy"><strong>指板手记</strong><small>FRETNOTE</small></span>
+        </a>
+        <nav class="main-nav" aria-label="页面导航">
+          <a class="nav-button" href="./index.html">CAGED 指板</a>
+          <a class="nav-button" href="./c-major.html">C 大调和弦</a>
+          <a class="nav-button is-active" href="./songs.html" aria-current="page">歌曲学习</a>
+        </nav>
+      </header>
+
+      <main class="lesson">
+        <div class="song-title">
+          <div>
+            <p class="section-kicker">SONG STUDY · 歌曲学习</p>
+            <h1 id="title"></h1>
+          </div>
+          <div class="song-meta">
+            <span id="setup"></span>
+            <a id="source" target="_blank" rel="noopener noreferrer">专辑参考 ↗</a>
+          </div>
+        </div>
+        <noscript>请启用 JavaScript 以使用分段练习和指板图。</noscript>
+        <div class="lesson-layout">
+          <aside class="panel chapters">
+            <h2>段落导航</h2>
+            <div id="chapters"></div>
+          </aside>
+          <div class="practice">
+            <section class="player" aria-labelledby="part">
+              <div class="part-head">
+                <div>
+                  <div id="range"></div>
+                  <h2 id="part"></h2>
+                </div>
+                <div class="beats" aria-label="四拍节奏"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+              </div>
+              <p id="tip"></p>
+              <video id="media" hidden playsinline></video>
+              <div class="track">
+                <output id="elapsed"></output>
+                <input id="seek" type="range" min="0" step="0.05" aria-label="定位到歌曲时间" />
+                <span id="total"></span>
+              </div>
+              <div class="actions">
+                <button id="play" type="button">▶ 跟练</button>
+                <button id="loop" type="button" aria-pressed="false">循环本段</button>
+                <select id="rate" aria-label="跟练速度">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>原速</option>
+                </select>
+                <span id="tempo"></span>
+              </div>
+              <div class="files">
+                <button id="pick">选择本地音视频</button>
+                <input type="file" id="file" accept="audio/*,video/*" hidden />
+                <button id="clear" hidden>移除</button>
+                <span id="status" role="status">当前为无声节拍。可选择专辑版录音或分练视频，文件不上传。</span>
+              </div>
+            </section>
+            <details class="panel materials">
+              <summary>本地跟练资料与 PDF 曲谱</summary>
+              <p>全曲按 5:28 定位。分练视频包含四拍预备，按时长自动切换段落。六段人声支持 1:15 或 1:40，尾段支持 1:51 或 2:28。</p>
+              <label>对照自己的谱例 <input id="score" type="file" accept="application/pdf" /></label>
+              <a id="open-score" hidden target="_blank" rel="noopener">打开本地 PDF ↗</a>
+              <span id="score-error" role="status"></span>
+            </details>
+            <section class="panel compare">
+              <p class="section-kicker">01 / LISTEN</p>
+              <h2>同一句，两种唱法</h2>
+              <div id="contrast"></div>
+            </section>
+            <section class="panel study">
+              <p class="section-kicker">02 / CHORDS</p>
+              <h2>和弦指法</h2>
+              <div id="chords"></div>
+              <div class="shape">
+                <div id="diagram"></div>
+                <div id="notes"></div>
+              </div>
+              <small>从左到右为 6 至 1 弦。○ 空弦，× 不弹，数字表示左手手指，横条表示横按。</small>
+            </section>
+            <section class="panel study">
+              <p class="section-kicker">03 / TECHNIQUE</p>
+              <h2>分手练习</h2>
+              <div id="techniques"></div>
+              <div class="exercise">
+                <h3>三弦滑音练习</h3>
+                <p>在 2 品和 4 品之间滑动，用同一指尖保持压力。点下方按钮观察落点。</p>
+                <div class="rail" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><i></i></div>
+                <button id="slide">从 2 品滑到 4 品</button>
+                <output id="landing">3 弦 2 品 · A3 · 简谱 5</output>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">
+        <span>FRETNOTE · 歌曲学习</span>
+        <span>时间按专辑录音估算，指法为练习建议。</span>
+      </footer>
+    </div>
+    <script type="module" src="./songs.js"></script>
+  </body>
+</html>
