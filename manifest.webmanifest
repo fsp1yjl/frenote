@@ -1,7 +1,7 @@
 {
-  "name": "指板手记 · CAGED 指板知识",
+  "name": "指板手记 · 吉他学习",
   "short_name": "指板手记",
-  "description": "专注 CAGED 和弦推导、指板定位与左手按法。",
+  "description": "学习 CAGED 指板、和弦按法与歌曲分段练习。",
   "start_url": "./index.html#studio",
   "display": "standalone",
   "background_color": "#f4efe4",

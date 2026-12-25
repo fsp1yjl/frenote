@@ -1,0 +1,151 @@
+.lesson {
+  --accent: #a44628;
+  max-width: 1200px;
+  margin: auto;
+  font-variant-numeric: tabular-nums;
+}
+.song-title, .song-meta, .part-head, .track, .actions, .files, .beats, #chords {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.song-title, .part-head { justify-content: space-between; }
+.song-title { padding: 36px 0 26px; flex-wrap: wrap; }
+.song-title h1 { margin: 0; font: 600 52px/1.2 var(--serif); }
+.song-title h1 small { margin-left: 20px; font: 500 18px var(--sans); color: var(--ink-soft); }
+.song-meta { flex-wrap: wrap; color: var(--ink-soft); font-size: 14px; }
+.song-meta a { color: var(--green); }
+.lesson-layout { display: grid; grid-template-columns: minmax(240px, 28%) minmax(0, 1fr); gap: 24px; }
+.practice { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.lesson .panel { padding: 24px; }
+.lesson button, .lesson select {
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 9px 14px;
+  min-height: 42px;
+  background: transparent;
+  font-weight: 600;
+}
+.lesson button:hover { border-color: var(--orange); }
+.lesson .chapters {
+  align-self: start;
+  position: sticky;
+  top: 110px;
+  padding: 21px 12px 12px;
+}
+.chapters h2 { padding: 0 12px 16px; }
+#chapters { max-height: calc(100dvh - 230px); min-height: 145px; overflow: auto; }
+#chapters button {
+  display: block;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  font-size: 15px;
+}
+#chapters span { display: inline-block; width: 58px; color: var(--ink-soft); font-size: 14px; }
+#chapters button:hover, #contrast button:hover { background: var(--green-soft); }
+#chapters button[aria-current] { background: var(--orange-soft); color: var(--accent); }
+#chapters button[aria-current] span { color: inherit; }
+.player {
+  border-radius: 25px;
+  padding: 28px;
+  background: radial-gradient(ellipse at 95% 5%, #316b55, transparent 65%), var(--ink);
+  color: var(--card-solid);
+}
+#range, #tempo, .files, .track { font-size: 14px; color: #d6e6dc; }
+#range { letter-spacing: .06em; }
+.player h2 { margin: 8px 0 0; font: 500 34px var(--serif); }
+.beats { gap: 8px; }
+.beats span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff66;
+}
+.beats .on, .player #play, .player [aria-pressed="true"] {
+  background: #ffcd91;
+  color: #19352c;
+  border-color: transparent;
+}
+.player button, .player select { color: inherit; border-color: #ffffff61; }
+.player button:hover { border-color: #ffcd91; }
+.player select option { color: var(--ink); background: white; }
+.player #play { min-width: 96px; }
+.player #play:disabled { opacity: .6; cursor: wait; }
+#tip { margin: 14px 0; line-height: 1.8; max-width: 42em; min-height: 3.6em; }
+#media { width: 100%; max-height: 50vh; background: #000; }
+#seek { flex: 1; min-width: 0; accent-color: #ffcd91; cursor: pointer; height: 32px; }
+.actions, .files, #chords { flex-wrap: wrap; gap: 8px; }
+.actions { margin-top: 8px; }
+#tempo { margin-left: auto; }
+.files { margin-top: 20px; padding-top: 18px; border-top: 1px solid #ffffff33; }
+#status { flex: 1 1 210px; line-height: 1.6; overflow-wrap: anywhere; }
+#contrast, .shape { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+#contrast button { text-align: left; font-weight: 400; line-height: 1.7; padding: 16px; }
+#contrast strong { display: block; color: var(--accent); margin-bottom: 4px; }
+#chords { margin-top: 17px; }
+#chords [aria-pressed="true"] { background: var(--green); color: white; }
+.shape { align-items: center; }
+#notes strong { font: 500 32px var(--serif); }
+#notes code { margin-left: 14px; color: var(--accent); }
+.study small, .study p:not(.section-kicker) { color: var(--ink-soft); line-height: 1.8; }
+.study details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.study summary { font-weight: 600; cursor: pointer; }
+.study details p { margin-bottom: 0; }
+@media (max-width: 1080px) {
+  .lesson .chapters { top: 164px; }
+  #chapters { max-height: calc(100dvh - 280px); }
+}
+@media (max-width: 800px) {
+  .song-title { padding: 20px 0; }
+  .song-title h1 { font-size: 40px; }
+  .song-title h1 small { margin-left: 12px; font-size: 16px; }
+  .lesson-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lesson .chapters { position: static; padding: 10px; }
+  .chapters h2 { font-size: 19px; padding: 4px 8px 8px; }
+  #chapters { min-height: 0; max-height: 130px; display: grid; grid-template-columns: repeat(2, 1fr); }
+  #chapters button { padding: 6px; font-size: 13px; }
+  #chapters span { width: 40px; font-size: 12px; }
+  .practice { gap: 12px; }
+  .player, .lesson .study, .lesson .compare { padding: 18px; border-radius: 18px; }
+  .player h2 { font-size: 23px; }
+  .beats { gap: 4px; }
+  .beats span { width: 22px; height: 22px; font-size: 12px; }
+  .actions button, .actions select { padding: 7px 9px; font-size: 14px; }
+  .player #play { min-width: 76px; }
+  #contrast, .shape { grid-template-columns: 1fr; }
+  #tip { font-size: 15px; }
+}
+.lesson .materials { padding: 16px 22px; }
+.materials summary { font-weight: 600; cursor: pointer; }
+.materials p { line-height: 1.7; color: var(--ink-soft); }
+.materials input { max-width: 100%; }
+.materials a { color: var(--green); }
+#contrast button:disabled { opacity: .65; cursor: default; }
+.exercise { border-top: 1px solid var(--line); margin-top: 18px; }
+.rail { position: relative; display: flex; margin-bottom: 15px; padding-top: 8px; }
+.rail span {
+  width: 20%;
+  padding: 36px 0 4px;
+  text-align: center;
+  font-size: 13px;
+  background: linear-gradient(to bottom, transparent 15px, var(--green) 15px 17px, transparent 17px);
+  border-right: 2px solid var(--line-strong);
+}
+.rail span:first-child { border-left: 5px solid var(--ink); }
+.rail i {
+  position: absolute;
+  top: 13px;
+  left: 35%;
+  width: 22px;
+  height: 22px;
+  background: var(--orange);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  transition: left .5s ease-in-out;
+}
+.rail.high i { left: 75%; }
+#landing { display: inline-block; margin: 8px; }
