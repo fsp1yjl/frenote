@@ -149,3 +149,45 @@
 }
 .rail.high i { left: 75%; }
 #landing { display: inline-block; margin: 8px; }
+
+/* The fretboard and the TAB cursor use the same eighth-note slot. */
+.player { min-width: 0; padding: clamp(14px, 2vw, 24px); }
+.player #tip { min-height: 0; font-size: 14px; color: #d6e6dc; margin: 12px 0; }
+.player .files { margin-top: 12px; padding-top: 12px; }
+#stage { margin: 14px 0 6px; }
+.fret-readout, .legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fret-readout { min-height: 32px; margin-bottom: 6px; font-size: 14px; }
+#live-chord { color: #ffcd91; font-size: 20px; }
+#measure { margin-left: auto; color: #c9dfd2; }
+#neck, #staff { display: block; width: 100%; border-radius: 10px; }
+#neck { font: 700 19px var(--sans); }
+#neck .fret { fill: #f2e5d8; font-size: 16px; }
+.hit circle, .legend b { fill: #ffc266; color: #ffc266; }
+.hit text { fill: #301a0c; }
+.ghost circle { fill: #143c34; stroke: #8ce7d3; stroke-width: 2; }
+.ghost text { fill: #aef3e6; }
+.legend { font-size: 12px; margin: 8px 0; color: #d6e6dc; gap: 8px; }
+.legend span { color: #8ce7d3; }
+.tab-wrap { position: relative; }
+#staff { background: #fffcf5; fill: var(--ink); font: 700 18px var(--sans); }
+#staff .count { font-size: 14px; }
+#columns { position: absolute; inset: 0 3.226% 0 6.452%; display: flex; }
+#columns button { border: 0; padding: 0; flex: 1; border-radius: 6px; }
+#columns button:hover, #columns button:focus-visible { background: #dd864421; }
+#stage.running .pluck { animation: pluck .31s linear; }
+@keyframes pluck {
+  0% { transform: translateY(0); }
+  12%, 39% { transform: translateY(2px); }
+  25%, 50% { transform: translateY(-2px); }
+  62% { transform: translateY(1px); }
+  77% { transform: translateY(-1px); }
+  100% { transform: translateY(0); }
+}
+@media (max-width: 580px) {
+  .fret-readout { gap: 6px; font-size: 12px; }
+  #live-chord { font-size: 16px; }
+  .legend { font-size: 11px; gap: 4px; }
+  #neck { font-size: 23px; }
+  #staff { font-size: 21px; }
+  #stage { margin-top: 6px; }
+}

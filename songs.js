@@ -1,3 +1,4 @@
+import { drill, drillAudio, parseDemo, scoreAt, neckMarkup, tabMarkup } from "./guitar.js";
 import { chordShape, fingeringDiagram } from "./fingering.js";
 import { jingzhong as song, sectionIndex, sectionBounds, clock, practiceLesson, clipMode } from "./lessons.js";
 
@@ -11,7 +12,12 @@ let selected = -1;
 let loop = false;
 let playing = false;
 let position = 0;
-let lastTick = 0;
+let chordIndex = 0;
+let bars = drill(song.chords[chordIndex]);
+let drawnStep = -1;
+let displayedBar = 0;
+let loadId = 0;
+let drillUrl;
 let frame;
 let localUrl;
 let ready = false;
@@ -63,8 +69,36 @@ function paint() {
   }
   el("elapsed").textContent = clock(position);
   seek.value = position;
+  drawScore();
   const beat = Math.floor(position * lesson.bpm / 60) % 4;
   beats.forEach((node, i) => node.classList.toggle("on", i === beat));
+}
+
+function drawScore() {
+  if (el("stage").hidden) return;
+  const step = Math.floor(position * lesson.bpm / 30);
+  if (step === drawnStep) return;
+  drawnStep = step;
+  const { bar, slot, current, notes, chord, upcoming, next } = scoreAt(bars, position, lesson.bpm, !localUrl);
+  const preview = localUrl && bar === 0 && !current[1].some(group => group.length);
+  displayedBar = preview ? 1 : bar;
+  el("strings").innerHTML = neckMarkup({ notes, upcoming: preview ? next[1][0] : upcoming });
+  el("staff").innerHTML = tabMarkup(preview ? next : current, preview ? 0 : slot);
+  el("live-chord").textContent = preview ? "预备" : current ? chord || "休止" : "结束";
+  el("measure").textContent = preview ? "前奏预览" : current ? `第 ${bar + 1} 小节 · ${Math.floor(slot / 2) + 1} 拍` : "";
+  el("plucking").textContent = preview ? `还有 ${4 - Math.floor(slot / 2)} 拍` :
+    notes.map(([s, f]) => `${s} 弦${f ? f + " 品" : "空弦"}`).join(" + ") ||
+    (current ? chord ? "延音" : "留白" : "");
+  for (const [i, button] of Array.from(el("columns").children).entries()) {
+    button.disabled = !current || (displayedBar * 8 + i) * 30 / lesson.bpm >= lesson.duration;
+  }
+}
+
+for (let i = 0; i < 8; i++) {
+  const button = document.createElement("button");
+  button.setAttribute("aria-label", `第 ${Math.floor(i / 2) + 1} 拍${i % 2 ? "后半拍" : ""}`);
+  button.onclick = () => moveTo((displayedBar * 8 + i) * 30 / lesson.bpm);
+  el("columns").append(button);
 }
 
 function updateRate() {
@@ -76,7 +110,6 @@ function updateRate() {
 function moveTo(time) {
   position = Math.min(time, lesson.duration);
   if (ready) media.currentTime = position;
-  lastTick = performance.now();
   paint();
 }
 
@@ -84,48 +117,66 @@ function stop() {
   playing = false;
   media.pause();
   cancelAnimationFrame(frame);
+  el("stage").classList.toggle("running", false);
   el("play").textContent = "▶ 跟练";
 }
 
 function tick() {
-  if (!playing) return;
-  const now = performance.now();
-  const next = ready ? media.currentTime : position + (now - lastTick) * media.playbackRate / 1000;
-  lastTick = now;
+  if (!playing || !ready) return;
+  if (media.seeking) {
+    frame = requestAnimationFrame(tick);
+    return;
+  }
   const [start, end] = sectionBounds(lesson, selected);
-  if (loop && (next >= end || media.ended)) {
+  if (loop && (media.currentTime >= end || media.ended)) {
     moveTo(start);
-    if (media.ended || (ready && media.paused)) playMedia();
-  } else if (next >= lesson.duration || media.ended) {
+    if (media.paused) playMedia();
+  } else if (media.currentTime >= lesson.duration || media.ended) {
     stop();
     moveTo(lesson.duration);
     return;
   } else {
-    position = next;
+    position = media.currentTime;
     paint();
   }
   frame = requestAnimationFrame(tick);
 }
 
 async function playMedia() {
+  const src = media.src;
   try {
     await media.play();
   } catch (error) {
-    if (error.name === "AbortError") return;
+    if (src !== media.src || !playing) return;
     stop();
-    el("status").textContent = "播放失败，请选择浏览器支持的音视频文件。";
+    el("status").textContent = "播放失败，请检查浏览器的媒体播放权限或换一个文件。";
   }
 }
 
-el("play").onclick = () => {
-  if (playing) return stop();
+function start() {
   if (position >= lesson.duration) moveTo(loop ? lesson.sections[selected].start : 0);
+  if (!localUrl && !drillUrl) {
+    drillUrl = URL.createObjectURL(drillAudio(bars, song.bpm, song.duration));
+    media.onloadedmetadata = () => {
+      if (media.currentSrc !== drillUrl) return;
+      ready = true;
+      moveTo(position);
+      updateRate();
+      if (playing) tick();
+    };
+    media.onerror = () => {
+      if (drillUrl && media.error) removeFile("练习音频未能加载，请重试。");
+    };
+    media.src = drillUrl;
+  }
   playing = true;
-  lastTick = performance.now();
-  if (ready) playMedia();
   el("play").textContent = "Ⅱ 暂停";
-  frame = requestAnimationFrame(tick);
-};
+  el("stage").classList.toggle("running", true);
+  playMedia();
+  if (ready) frame = requestAnimationFrame(tick);
+}
+
+el("play").onclick = () => playing ? stop() : start();
 el("loop").onclick = () => {
   loop = !loop;
   el("loop").setAttribute("aria-pressed", String(loop));
@@ -133,35 +184,66 @@ el("loop").onclick = () => {
 el("rate").onchange = updateRate;
 seek.oninput = () => moveTo(Number(seek.value));
 
-function removeFile(message) {
+function releaseTrack() {
   stop();
   ready = false;
+  media.onloadedmetadata = null;
+  media.onerror = null;
   media.hidden = true;
   media.removeAttribute("src");
   media.load();
   if (localUrl) URL.revokeObjectURL(localUrl);
+  if (drillUrl) URL.revokeObjectURL(drillUrl);
   localUrl = null;
+  drillUrl = null;
+  drawnStep = -1;
+}
+
+function removeFile(message) {
+  loadId++;
+  releaseTrack();
   el("file").value = "";
   el("clear").hidden = true;
   el("play").disabled = false;
+  el("stage").hidden = false;
   el("status").textContent = message;
   lesson = song;
+  bars = drill(song.chords[chordIndex]);
   renderGuide();
 }
 
 const initialStatus = el("status").textContent;
 el("pick").onclick = () => el("file").click();
 el("clear").onclick = () => removeFile(initialStatus);
-el("file").onchange = () => {
-  const file = el("file").files[0];
+el("file").onchange = () => openFile(el("file").files[0]);
+el("player").ondragover = (event) => event.preventDefault();
+el("player").ondrop = (event) => {
+  event.preventDefault();
+  openFile(event.dataTransfer.files[0]);
+};
+
+async function openFile(file) {
   if (!file) return;
   removeFile("正在读取本地文件…");
-  localUrl = URL.createObjectURL(file);
+  const id = loadId;
   el("clear").hidden = false;
   el("play").disabled = true;
+  let demo;
+  if (/\.html?$/i.test(file.name) || file.type === "text/html") {
+    try {
+      if (file.size > 32 * 1024 * 1024) throw new Error("File too large");
+      const text = await file.text();
+      if (id !== loadId) return;
+      demo = parseDemo(text);
+    } catch {
+      if (id === loadId) removeFile("演示文件格式不匹配，请选择原始 Jingzhong.html。");
+      return;
+    }
+  }
+  localUrl = URL.createObjectURL(demo?.track ?? file);
   media.onloadedmetadata = () => {
-    if (media.currentSrc !== localUrl) return;
-    const mode = clipMode(media.duration);
+    if (id !== loadId || media.currentSrc !== localUrl) return;
+    const mode = demo ? "album" : clipMode(media.duration);
     const guide = practiceLesson(song, mode);
     if (!Number.isFinite(media.duration) || Math.abs(guide.duration - media.duration) > 2) {
       removeFile("时长不匹配。请选择约 5:28 的专辑版、六段人声或尾段分练视频。");
@@ -170,15 +252,19 @@ el("file").onchange = () => {
     ready = true;
     lesson = { ...guide, duration: media.duration };
     media.hidden = !media.videoWidth;
+    el("stage").hidden = !demo;
+    if (demo) bars = demo.bars;
+    drawnStep = -1;
     el("play").disabled = false;
-    el("status").textContent = file.name + " · " + (mode === "album" ? "全曲" : "分练") + " · 仅本机播放";
+    const modeName = demo ? "逐音同步" : media.videoWidth ? "视频跟练" : "音频与节拍 · 无指法数据";
+    el("status").textContent = file.name + " · " + modeName + " · 仅本机播放";
     renderGuide();
   };
   media.onerror = () => {
-    if (localUrl && media.error) removeFile("文件无法解码，请换用 MP3 或 MP4。");
+    if (id === loadId && media.error) removeFile("文件无法解码，请换用 MP3 或 MP4。");
   };
   media.src = localUrl;
-};
+}
 
 for (const [start, description] of song.compare) {
   const button = document.createElement("button");
@@ -202,7 +288,16 @@ function showChord(index) {
 song.chords.forEach(([name], index) => {
   const button = document.createElement("button");
   button.textContent = name;
-  button.onclick = () => showChord(index);
+  button.onclick = () => {
+    showChord(index);
+    chordIndex = index;
+    if (localUrl || el("play").disabled) return;
+    const resume = playing;
+    releaseTrack();
+    bars = drill(song.chords[index]);
+    paint();
+    if (resume) start();
+  };
   el("chords").append(button);
 });
 el("techniques").innerHTML = song.techniques.map(([title, text]) =>
